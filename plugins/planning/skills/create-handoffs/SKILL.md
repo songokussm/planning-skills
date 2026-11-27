@@ -25,7 +25,7 @@ The template is the only source for handoff shape, WRITES, lane, and dependency 
 1. **Timestamp.** Run `date +"%m%d/%H%M"` in the user's local time zone (set `TZ` if the host clock is UTC). Use the output exactly.
 2. **Find write paths.** For task handoffs, call Codebase Memory `index_status` for the app's project (`<project>-app`, root `~/code/<project>`). If the index is older than the last batch, run `index_repository` and wait until it is ready. For each task, use `search_graph` (and `trace_path` or `get_architecture` when needed) to list the files the task is expected to edit. Codebase Memory does not index files without functions, such as stylesheets, templates, and static assets. For a UI task, also run a file-name search (for example `find` on `*.css`, `*.html`, and template folders) for the stylesheet and template files behind the target screen, and add them to WRITES. Never read file contents or code snippets. If Codebase Memory is unavailable, say so and ask the user whether to write the batch without lanes (every task in its own stage).
 3. **Assign stages and lanes.** Follow the template rules. Tasks in one stage have disjoint WRITES, at most three lanes per stage. A task that builds on another's result, or shares a write path, goes in a later stage. A dependency-changing task gets its own early stage. A task that needs a live stack mid-batch runs alone in its stage. Name files `<N>.<M>-<name>.md` (single-task stage: `<N>.0`). Refer to other tasks by name, never by number.
-4. **Write** each handoff at the CODE_PATH.md save path, in template shape, with its WRITES line. For audit handoffs, tag every investigation step `Evidence: code` or `Evidence: ui`, split any step that needs both, and add `App URL:` when any step is `ui`. No build, rebuild, restart, or commit steps.
+4. **Write** each handoff at the CODE_PATH.md save path, in template shape, with its WRITES line and an `EFFORT:` line: `medium` by default, `high` for complex logic or a task that edits several files, never `low`. For audit handoffs, tag every investigation step `Evidence: code` or `Evidence: ui`, split any step that needs both, and add `App URL:` when any step is `ui`. No build, rebuild, restart, or commit steps.
 5. **Check paths.** Collect every path in WRITES, CONTEXT, and STEPS (starts with `docs/` or `shared/`, sits in the code repo, or has a file extension; WRITES paths are relative to Working path, which is `~/code/<project>/` in WSL). Run one existence check over all of them. Code-repo paths live in WSL: from a Windows or Cowork device shell, check them with `wsl test -e ~/code/<project>/<path>`; a plain `test -e` on D: will wrongly report them missing. Replace a missing path with a behavior description, or ask the user. A missing path fails the run.
 6. **Log.** Append one line to `<project>/docs/SESSION_LOG.md`, creating the file with this header if needed:
 
@@ -37,16 +37,16 @@ The template is the only source for handoff shape, WRITES, lane, and dependency 
    ```
 
    Do not edit ITEMS.md, NEXT.md, or ROADMAP.md.
-7. **Deliver.** Send every new `.md` with the host's file-delivery tool. Print the stage plan as a short table (stage, lanes, why a task waits). Then, after a blank line, print the run command:
+7. **Deliver.** Send every new `.md` with the host's file-delivery tool. Print the stage plan as a short table (stage, lanes, why a task waits). Then, after a blank line, print the run command, with `<pair>` left literal until step 8:
 
    ```text
-   /handoffs <absolute path to handoffs/<MMDD>/<HHMM>/tasks/ as the coding agent sees it>
+   /handoffs <pair> <absolute path to handoffs/<MMDD>/<HHMM>/tasks/ as the coding agent sees it>
    ```
 
    The handoff path is the `/mnt/d/github/<project>/handoffs/...` form (coding agents run in WSL).
 
-8. **Launch.** Only when the user says to run the batch: ask which pair to use (cursor, openai, claude, anthropic; see "Launching work in T3" in `shared/chat-instructions/cowork.md`), with cursor as the first option. "Go" without a pair means cursor. Then start one T3 thread in the target project (`~/code/<project>`) through the `t3` MCP, with that pair's parent model and the run command as its first message. Report the thread ID and model. If the `t3` MCP is not connected, give the user the run line to paste into a new T3 thread instead.
+8. **Launch.** Only when the user says to run the batch: ask which pair to use (cursor, gpt, claude, anth, agy), with cursor as the first option. "Go" without a pair means cursor. Never choose another pair on your own. Read `shared/code-path/model-pairs/<pair>.json`, fill `<pair>` in the run line, then start one T3 thread in the target project (`~/code/<project>`) through the `t3` MCP, with the profile's `parent.modelSelection` exactly as written and the run command as its first message. If the profile is missing, stop and say so. Report the thread ID and model. If the `t3` MCP is not connected, give the user the run line to paste into a new T3 thread instead.
 
-   For one audit handoff: `/audit <model> <path to .../audits/<phase>/>`, with `<model>` left literal. `/audit` runs code steps and calls `/ui-audit` for any `Evidence: ui` steps. For a handoff whose steps are all `ui`, print `/ui-audit <model> <path>` instead.
+   For one audit handoff: `/audit <pair> <path to .../audits/<phase>/>`, with the chosen pair. `/audit` runs code steps and calls `/ui-audit` for any `Evidence: ui` steps. For a handoff whose steps are all `ui`, print `/ui-audit <pair> <path>` instead.
 
 Do not summarize the handoffs beyond the stage plan.
