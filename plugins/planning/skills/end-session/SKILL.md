@@ -1,6 +1,6 @@
 ---
 name: end-session
-description: Close a planning session. Records what happened in ITEMS.md, ROADMAP.md and DECISION_LOG.md, archives closed work, and writes the ranked NEXT.md that start-session prints.
+description: Close a planning session. Records what happened in ITEMS.md, ROADMAP.md and DECISION_LOG.md, archives closed work, writes the ranked NEXT.md that start-session prints, and checks its own work.
 ---
 
 # End Session
@@ -33,6 +33,8 @@ Print, with separators:
 
 From the conversation and SESSION_LOG.md: decisions made, work done, batches handed off, what is still open, what was discussed but not decided. Record only what happened.
 
+Write a numbered ledger in your reply, one line per event: `L1 decided …`, `L2 closed ITEM-012 …`, `L3 handed off …`, `L4 discussed, undecided: …`. Use exact IDs, file paths and absolute dates. Mark any line you inferred rather than saw in the conversation as `(inferred)`. Step 9 checks the docs against this ledger.
+
 ## 4. Ownership sweep
 
 Run when this session added or edited an item, or touched another project. Otherwise skip with a one-line note.
@@ -46,7 +48,7 @@ Show the user the removed and flagged items, with reasons, before writing. Never
 - **Handed off:** for each SESSION_LOG batch, add to each covered item `**Handed off:** handoffs/<MMDD>/<HHMM>/tasks/ - <written | run | reviewed>`. Use `run` or `reviewed` only if the conversation shows it.
 - **Open items** carry enough to act without asking: description, what was learned, plan, and next action with an owner.
 - **Survived:** last line of every open item, `**Survived:** N closes`. Still open since last close: +1. New this session: 0. No number yet: 0. Closed items drop the line.
-- If in doubt whether an item closed, keep it open. Relocate information, never delete it.
+- If in doubt whether an item closed, keep it open and note its ID for the report. Relocate information, never delete it.
 
 ## 6. Compose decisions and ROADMAP.md
 
@@ -109,6 +111,17 @@ Order (archive first, so a failed write loses nothing):
 
 Verify in one command: each archived item ID is in its archive file, the `**Survived:**` count equals the open item count, and the ITEMS.md size. Fix and rewrite if Survived lines are short. If ITEMS.md is over 10KB, note it as a project-doc-audit candidate.
 
-## 9. Report
+## 9. Verification pass
 
-Send the changed files with the host's file-delivery tool. Report in at most five lines: items closed, items added, batches recorded, NEXT.md top entry, and any project-doc-audit note.
+Re-read every file written in step 8 from disk, in one command. Do not rely on your drafts. Check:
+
+1. **Ledger coverage:** each ledger line appears in the right file. Nothing appears in the docs that the ledger doesn't support.
+2. **Cross-file consistency:** every NEXT.md entry points to an open item or a batch path that exists. No closed item appears in ITEMS.md, ROADMAP.md or NEXT.md. Every ROADMAP row marked Done has been archived. Decisions are numbered in order with no duplicates.
+3. **Readable cold:** each open item and decision makes sense without this conversation. Flag relative times ("today", "this session", "earlier"), unclear references ("the fix", "per above", "that file"), and next actions with no owner.
+4. **Format:** NEXT.md matches the step 7 template exactly, including the word limits, the [S/M/L] sizes and the count lines.
+
+Fix what you find, keeping the step 8 path check. Then re-read only the fixed files once. If something still fails, report it instead of looping.
+
+## 10. Report
+
+Send the changed files with the host's file-delivery tool. Report in at most six lines: items closed, items added, batches recorded, NEXT.md top entry, any project-doc-audit note, and `Verified: N fixes (<short list>)` or `Verified: clean`. If any items were kept open because their status was unclear, or any ledger lines were marked inferred, list them so the user can confirm.
