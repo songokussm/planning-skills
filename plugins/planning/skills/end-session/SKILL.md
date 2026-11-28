@@ -29,6 +29,8 @@ Print, with separators:
 - `grep -n -i -A 5 'close\|end-session' docs/RULES.md` (project-specific close rules; follow them)
 - line count and first 15 lines of `docs/DECISION_LOG.md` if present
 
+If the docs changed on disk since earlier in this session (another session closed first), that is expected, not an error. Use this fresh read, keep the other session's changes, and take the next free D and ITEM numbers from it.
+
 ## 3. Gather
 
 From the conversation and SESSION_LOG.md: decisions made, work done, batches handed off, what is still open, what was discussed but not decided. Record only what happened.
