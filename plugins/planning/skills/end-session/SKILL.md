@@ -1,23 +1,31 @@
 ---
 name: end-session
-description: Close a planning session. Records what happened in ITEMS.md, ROADMAP.md and DECISION_LOG.md, archives closed work, writes the ranked NEXT.md that start-session prints, and checks its own work.
+description: Close a planning session. Records what happened in ITEMS.md, ROADMAP.md and DECISION_LOG.md, archives closed work, writes the ranked NEXT.md and the next session's resume prompt, and checks its own work with a validator script and a cold-reader subagent.
 ---
 
 # End Session
 
-Three jobs: record what this session did, keep the planning docs correct, and leave a ranked NEXT.md. The next start-session reads only NEXT.md.
+Four jobs: record what this session did, keep the planning docs correct, leave a ranked NEXT.md, and write the prompt the next session starts from. The next start-session reads NEXT.md, and the user pastes the resume prompt.
 
 Records only. It does not audit the doc system (sizes, placement, staleness). If you notice a doc problem, say "worth a project-doc-audit run" in one line and move on.
 
-No subagents. Batch reads into one command.
+Batch reads into one command. Use subagents where they fit (step 9 requires one).
+
+## Rules that apply throughout
+
+- **Clock.** Get every timestamp from `python3 <skill>/scripts/validate_docs.py --clock` (prints Pacific `MMDD HHMM`). On a Windows host run it as `wsl python3 /mnt/<drive>/.../validate_docs.py --clock`. Never use Git Bash `date`: it ignores `TZ` and returns UTC.
+- **Dates on labels.** A session number always carries its date: "session 1129 (2026-11-28)". Never write "today", "this session", "earlier", "the fix" or "that file" in a doc.
+- **Item shape.** Every item this close touches ends in the DOC_RULES shape: `**What it is:**`, `**Plan:**`, `**Next action:**` (one line, ends with `Owner: <who>`), optional fields from DOC_RULES, then `**Survived:** N closes` as the last line. Every line starts with a label. One Next action only: a change of plan replaces it.
 
 ## Write boundary
 
-Write only to `<project>/docs/*.md`, `<project>/docs/_archive/<MMDD>/`, and `<project>/backups/`. Never write another project's files. If something belongs to another project, note it here and let that project's session act on it.
+Write only to `<project>/docs/*.md`, `<project>/docs/_archive/<MMDD>/`, `<project>/backups/`, and the resume prompt `<project>/resume-<next session>.md`. Never write another project's files. If something belongs to another project, note it here and let that project's session act on it.
+
+`<MMDD>` is the Pacific date from the clock command.
 
 ## 1. Identify the project
 
-Use the connected folder, working directory, or paths already in the conversation. Ask if unclear. Record the absolute `project_root`.
+Use the connected folder, working directory, or paths already in the conversation. Ask if unclear. Record the absolute `project_root`, the session number this session started from (the resume prompt's file name, or the `Session:` line in NEXT.md), and the next session number (that number plus one).
 
 ## 2. One read
 
@@ -25,17 +33,30 @@ Print, with separators:
 
 - `docs/ITEMS.md`
 - `docs/ROADMAP.md`
-- `docs/SESSION_LOG.md` if present
+- `docs/SESSION_LOG.md` if present (batch lines and mid-session item lines)
 - `grep -n -i -A 5 'close\|end-session' docs/RULES.md` (project-specific close rules; follow them)
 - line count and first 15 lines of `docs/DECISION_LOG.md` if present
+- any `resume-*.md` in the project root written during this session
 
 If the docs changed on disk since earlier in this session (another session closed first), that is expected, not an error. Use this fresh read, keep the other session's changes, and take the next free D and ITEM numbers from it.
 
-## 3. Gather
+## 3. Gather and write the ledger
 
-From the conversation and SESSION_LOG.md: decisions made, work done, batches handed off, what is still open, what was discussed but not decided. Record only what happened.
+From the conversation and SESSION_LOG.md, record decisions made, work done, batches handed off, what is still open, and what was discussed but not decided. Record only what happened.
 
-Write a numbered ledger in your reply, one line per event: `L1 decided …`, `L2 closed ITEM-012 …`, `L3 handed off …`, `L4 discussed, undecided: …`. Use exact IDs, file paths and absolute dates. Mark any line you inferred rather than saw in the conversation as `(inferred)`. Step 9 checks the docs against this ledger.
+Write `docs/_archive/<MMDD>/LEDGER.md`, one line per event:
+
+```text
+# Ledger <MMDD> session <N> (<YYYY-MM-DD>)
+L1 | decided | D182 | docs/DECISION_LOG.md | <what, with absolute dates>
+L2 | closed | ITEM-083 | docs/_archive/<MMDD>/ITEMS_CLOSED.md | <why>
+L3 | added | ITEM-095 | docs/ITEMS.md | <what>
+L4 | updated | ITEM-076 | docs/ITEMS.md | <what changed>
+L5 | handed-off | ITEM-087 | docs/ITEMS.md | handoffs/<MMDD>/<HHMM>/tasks/ - run
+L6 | discussed | - | docs/ROADMAP.md | <undecided question>
+```
+
+Verbs: `decided`, `closed`, `added`, `updated`, `handed-off`, `discussed`, `removed`. The ID is `ITEM-NNN`, `D<n>`, or `-`. The file is where the event lands, relative to the project root. Mark a line you inferred rather than saw with `(inferred)` in the last column. Every item added, updated, handed off or closed gets a line: the validator holds exactly those items to the full shape.
 
 ## 4. Ownership sweep
 
@@ -47,10 +68,11 @@ Show the user the removed and flagged items, with reasons, before writing. Never
 
 ## 5. Compose ITEMS.md
 
+- **Fold in SESSION_LOG.** Apply every `<MMDD HHMM> | ITEM-NNN | <change>` line to its item. Those lines are the only item changes made during the session.
+- **Normalize touched items.** Rewrite each item named in the ledger into the item shape. Merge the current understanding into What it is, the approach plus the facts and commits that matter into Plan, and the one current step into Next action. Move the replaced text word for word to `docs/_archive/<MMDD>/ITEMS_HISTORY.md` under a `## ITEM-NNN` heading. Relocate information, never delete it.
 - **Handed off:** for each SESSION_LOG batch, add to each covered item `**Handed off:** handoffs/<MMDD>/<HHMM>/tasks/ - <written | run | reviewed>`. Use `run` or `reviewed` only if the conversation shows it.
-- **Open items** carry enough to act without asking: description, what was learned, plan, and next action with an owner.
 - **Survived:** last line of every open item, `**Survived:** N closes`. Still open since last close: +1. New this session: 0. No number yet: 0. Closed items drop the line.
-- If in doubt whether an item closed, keep it open and note its ID for the report. Relocate information, never delete it.
+- If in doubt whether an item closed, keep it open and note its ID for the report.
 
 ## 6. Compose decisions and ROADMAP.md
 
@@ -60,7 +82,7 @@ Show the user the removed and flagged items, with reasons, before writing. Never
 | Settled, no DECISION_LOG.md | ROADMAP.md decision log section |
 | Open | ROADMAP.md decision log section |
 
-When an open decision settles, move it from ROADMAP.md to DECISION_LOG.md. Keep each entry under 80 words and use the project's numbering. Mark finished ROADMAP tasks done and add new ones.
+When an open decision settles, move it from ROADMAP.md to DECISION_LOG.md. Keep each entry under 80 words and use the project's numbering. Mark finished ROADMAP tasks done and add new ones. Update ROADMAP's Current Status to name the commits, batches and gates as they now stand.
 
 Pruning in the same pass:
 
@@ -86,9 +108,10 @@ Replace `docs/NEXT.md` with exactly:
 ```text
 # Next
 Updated: <MMDD HHMM>
+Session: <next session number>
 Status: <one-line project status>
 
-1. <title> [S|M|L] - <what it is, 12 words max> | <ITEM-NNN or batch path>
+1. <title> [S|M|L] - <what it is, 12 words max> | <ITEM-NNN, ITEM-NNN or batch path>
    - Why now: <8 words max>
 2. ...
 (up to 8 entries)
@@ -98,7 +121,7 @@ Status: <one-line project status>
 Stale: <IDs> - survived 3+ closes, decide or drop
 ```
 
-S is under 30 minutes, M is 30 minutes to 2 hours, L is over 2 hours. Omit count or Stale lines that would be zero. If the top three are all S, add `Note: top three are small; largest open item is <title> [L].`
+Every entry has the `| <ref>` part, pointing at open items or an existing batch path. A decision with no item gets one first. S is under 30 minutes, M is 30 minutes to 2 hours, L is over 2 hours. Omit count or Stale lines that would be zero. If the top three are all S, add `Note: top three are small; largest open item is <title> [L].`
 
 ## 8. Write
 
@@ -106,24 +129,23 @@ Before each write, confirm the absolute target path starts with `project_root`. 
 
 Order (archive first, so a failed write loses nothing):
 
-1. Create `docs/_archive/<MMDD>/` if needed.
-2. Append closed items to `ITEMS_CLOSED.md`, pruned ROADMAP rows to `ROADMAP_CLOSED.md`, pruned decisions to `backups/DECISION_LOG_ARCHIVE.md`.
+1. Create `docs/_archive/<MMDD>/` if needed. The ledger is already there from step 3.
+2. Append closed items to `ITEMS_CLOSED.md`, replaced item text to `ITEMS_HISTORY.md`, pruned ROADMAP rows to `ROADMAP_CLOSED.md`, pruned decisions to `backups/DECISION_LOG_ARCHIVE.md`.
 3. Write ITEMS.md, ROADMAP.md, DECISION_LOG.md, NEXT.md, and GUIDE.md if edited.
-4. Reset SESSION_LOG.md to its two header lines.
+4. Write the resume prompt `<project>/resume-<next session>.md`. If a resume prompt for that session already exists, rewrite it from the final docs instead of adding to it. Shape:
+   - first line: `Continue <project> planning from session <N> (<YYYY-MM-DD>). Read <root>/shared/chat-instructions/cowork.md first, then docs/NEXT.md` (with `<root>` written as the absolute path the next session uses) plus any file the first step needs;
+   - `Where things stand:` bullets: unpushed or undeployed commits, batches and their state, items closed in this close and items waiting on the user (by ID), environment facts the next session needs;
+   - `Step 1:` and later steps in NEXT.md order, each naming its item IDs and who acts.
+5. Reset SESSION_LOG.md to its two header lines.
 
-Verify in one command: each archived item ID is in its archive file, the `**Survived:**` count equals the open item count, and the ITEMS.md size. Fix and rewrite if Survived lines are short. If ITEMS.md is over 10KB, note it as a project-doc-audit candidate.
+## 9. Verify
 
-## 9. Verification pass
+Run the checks in this order. Do not rely on your drafts.
 
-Re-read every file written in step 8 from disk, in one command. Do not rely on your drafts. Check:
-
-1. **Ledger coverage:** each ledger line appears in the right file. Nothing appears in the docs that the ledger doesn't support.
-2. **Cross-file consistency:** every NEXT.md entry points to an open item or a batch path that exists. No closed item appears in ITEMS.md, ROADMAP.md or NEXT.md. Every ROADMAP row marked Done has been archived. Decisions are numbered in order with no duplicates.
-3. **Readable cold:** each open item and decision makes sense without this conversation. Flag relative times ("today", "this session", "earlier"), unclear references ("the fix", "per above", "that file"), and next actions with no owner.
-4. **Format:** NEXT.md matches the step 7 template exactly, including the word limits, the [S/M/L] sizes and the count lines.
-
-Fix what you find, keeping the step 8 path check. Then re-read only the fixed files once. If something still fails, report it instead of looping.
+1. **Validator.** Run `python3 <skill>/scripts/validate_docs.py <project_root> --resume <project_root>/resume-<next session>.md` (through `wsl` on Windows). It checks the ledger against the docs, the item shape of touched items, closed IDs, NEXT.md format and references, decision numbering, the resume prompt, relative wording, and future-dated (UTC) timestamps. Fix every `ERROR` and rerun until it prints `CLEAN`. After three rounds that still fail, stop and report the remaining errors.
+2. **Cold reader.** Spawn one subagent on Haiku at medium effort. Give it only the paths of the files written in step 8 and the ledger, and none of this conversation. Ask it to list, by file and line: anything a stranger couldn't act on, references with no clear target, a Next action that contradicts the item's own text, missing owners, ledger lines the docs don't reflect, and docs content the ledger doesn't support. Fix what it finds that is real.
+3. **Rerun the validator once** on the fixed files. If it fails, report instead of looping.
 
 ## 10. Report
 
-Send the changed files with the host's file-delivery tool. Report in at most six lines: items closed, items added, batches recorded, NEXT.md top entry, any project-doc-audit note, and `Verified: N fixes (<short list>)` or `Verified: clean`. If any items were kept open because their status was unclear, or any ledger lines were marked inferred, list them so the user can confirm.
+Send the changed files with the host's file-delivery tool, including the resume prompt. Report in at most seven lines: items closed, items added, batches recorded, NEXT.md top entry, the resume prompt path, any project-doc-audit note, and `Verified: validator CLEAN, cold reader N fixes (<short list>)`. If any items were kept open because their status was unclear, or any ledger lines were marked inferred, list them so the user can confirm.

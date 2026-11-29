@@ -5,7 +5,7 @@ description: Write the task or audit handoff files for a planned batch of code-r
 
 # Create Handoffs
 
-Writes handoff files and one SESSION_LOG line. Does not read project source or file contents, audit, or analyze. No subagents. Uses Codebase Memory only to find file paths for WRITES and lanes.
+Writes handoff files and one SESSION_LOG line. Does not read project source or file contents, audit, or analyze. Uses Codebase Memory only to find file paths for WRITES and lanes. A subagent may run the path-existence check or other lookups.
 
 ## When
 
@@ -22,7 +22,7 @@ The template is the only source for handoff shape, WRITES, lane, and dependency 
 
 ## Steps
 
-1. **Timestamp.** Run `date +"%m%d/%H%M"` in the user's local time zone (set `TZ` if the host clock is UTC). Use the output exactly.
+1. **Timestamp.** Get the Pacific time: on Windows `powershell -NoProfile -Command "Get-Date -Format 'MMdd/HHmm'"`, on Linux or WSL `TZ=America/Los_Angeles date +%m%d/%H%M`. Never Git Bash `date`: it ignores `TZ` and returns UTC (batch `mr/handoffs/1128/2314` was misnamed this way; it was written at 15:14 Pacific). Use the output exactly.
 2. **Find write paths.** For task handoffs, call Codebase Memory `index_status` for the app's project (`<project>-app`, root `~/code/<project>`). If the index is older than the last batch, run `index_repository` and wait until it is ready. For each task, use `search_graph` (and `trace_path` or `get_architecture` when needed) to list the files the task is expected to edit. Codebase Memory does not index files without functions, such as stylesheets, templates, and static assets. For a UI task, also run a file-name search (for example `find` on `*.css`, `*.html`, and template folders) for the stylesheet and template files behind the target screen, and add them to WRITES. Never read file contents or code snippets. If Codebase Memory is unavailable, say so and ask the user whether to write the batch without lanes (every task in its own stage).
 3. **Assign stages and lanes.** Follow the template rules. Tasks in one stage have disjoint WRITES, at most three lanes per stage. A task that builds on another's result, or shares a write path, goes in a later stage. A dependency-changing task gets its own early stage. A task that needs a live stack mid-batch runs alone in its stage. Name files `<N>.<M>-<name>.md` (single-task stage: `<N>.0`). Refer to other tasks by name, never by number.
 4. **Write** each handoff at the CODE_PATH.md save path, in template shape, with its WRITES line and an `EFFORT:` line: `medium` by default, `high` for complex logic or a task that edits several files, never `low`. For audit handoffs, tag every investigation step `Evidence: code` or `Evidence: ui`, split any step that needs both, and add `App URL:` when any step is `ui`. No build, rebuild, restart, or commit steps.
@@ -36,7 +36,7 @@ The template is the only source for handoff shape, WRITES, lane, and dependency 
    <MMDD HHMM> | handoffs/<MMDD>/<HHMM>/tasks/ | <item IDs or none> | <N> tasks, <S> stages | written
    ```
 
-   Do not edit ITEMS.md, NEXT.md, or ROADMAP.md.
+   SESSION_LOG.md may also hold mid-session item lines (`<MMDD HHMM> | ITEM-NNN | <change>`); leave them in place. Do not edit ITEMS.md, NEXT.md, or ROADMAP.md.
 7. **Deliver.** Send every new `.md` with the host's file-delivery tool. Print the stage plan as a short table (stage, lanes, why a task waits). Then, after a blank line, print the run command, with `<pair>` left literal until step 8:
 
    ```text
