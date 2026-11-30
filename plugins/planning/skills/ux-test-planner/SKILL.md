@@ -61,7 +61,7 @@ Approval is separate: the user or an independent verifier sets `approved: true`.
 Record `execution_method` on every case and packet. Assign the cheapest method that proves the case, in this order:
 
 1. **Deterministic test** (`playwright_pytest` or the adapter's test command): any case an existing automated test proves.
-2. **Disk-first browser CLI** (`agent_browser_cli`: `playwright-cli`, else `agent-browser`): live agent journeys when the host has a shell.
+2. **Disk-first browser CLI** (`playwright_cli`: `playwright-cli`): live agent journeys when the host has a shell.
 3. **Built-in browser:** fallback when no CLI is available.
 4. **Chrome DevTools:** console, network, storage, accessibility tree, computed styles, layout and focus measurements.
 5. **Playwright MCP:** last fallback.
