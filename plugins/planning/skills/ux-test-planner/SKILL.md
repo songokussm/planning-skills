@@ -58,13 +58,12 @@ Approval is separate: the user or an independent verifier sets `approved: true`.
 
 ## Execution methods
 
-Record `execution_method` on every case and packet. Assign the cheapest method that proves the case, in this order:
+Record `execution_method` on every case and packet. Only two methods are allowed:
 
 1. **Deterministic test** (`playwright_pytest` or the adapter's test command): any case an existing automated test proves.
-2. **Disk-first browser CLI** (`playwright_cli`: `playwright-cli`): live agent journeys when the host has a shell.
-3. **Built-in browser:** fallback when no CLI is available.
-4. **Chrome DevTools:** console, network, storage, accessibility tree, computed styles, layout and focus measurements.
-5. **Playwright MCP:** last fallback.
+2. **`playwright`, the shared Playwright service** (`playwright_shared`, or the `playwright_a`/`_b`/`_c` lanes for parallel packets, at `http://127.0.0.1:8931/mcp`): everything else, including journeys, screenshots, console, network, storage, accessibility tree, computed styles and layout.
+
+Never assign `playwright_cli`, `built_in_browser` or `chrome_devtools`. Each starts its own Chromium, and WSL runs out of memory.
 
 Evidence: a saved PNG only when `visual_check` is true; otherwise a test or assertion log path. Screenshot reuse is allowed within one packet with a recorded reason. DOM assertions alone never prove visual correctness.
 
