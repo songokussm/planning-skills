@@ -9,7 +9,13 @@ Four jobs: record what this session did, keep the planning docs correct, leave a
 
 Records only. It does not audit the doc system (sizes, placement, staleness). If you notice a doc problem, say "worth a project-doc-audit run" in one line and move on.
 
-Batch reads into one command. Use subagents where they fit (step 9 requires one).
+## Who does what
+
+The session runs steps 1 to 3, because only it knows what was discussed and done. Step 3's ledger is the full record of that. One **worker** subagent then runs steps 4 to 9 from the ledger and the doc files alone, at a small context instead of the session's large one. The session handles the user's approval in step 4, the cold reader in step 9, and the report in step 10.
+
+Start the worker after step 3, on Sonnet at medium effort, in the background. Give it only: this SKILL.md's path, `project_root`, both session numbers, the ledger path, and the instruction "Run steps 4 to 9 of this skill. You have no conversation; the ledger and SESSION_LOG.md are the whole record of the session. Stop and return at the two hand-back points." Answer its hand-backs with SendMessage to the same worker.
+
+Batch reads into one command.
 
 ## Rules that apply throughout
 
@@ -27,22 +33,21 @@ Write only to `<project>/docs/*.md`, `<project>/docs/_archive/<MMDD>/`, `<projec
 
 Use the connected folder, working directory, or paths already in the conversation. Ask if unclear. Record the absolute `project_root`, the session number this session started from (the resume prompt's file name, or the `Session:` line in NEXT.md), and the next session number (that number plus one).
 
-## 2. One read
+## 2. One read (session)
 
-Print, with separators:
+Print, with separators, only what the ledger needs:
 
-- `docs/ITEMS.md`
-- `docs/ROADMAP.md`
 - `docs/SESSION_LOG.md` if present (batch lines and mid-session item lines)
-- `grep -n -i -A 5 'close\|end-session' docs/RULES.md` (project-specific close rules; follow them)
-- line count and first 15 lines of `docs/DECISION_LOG.md` if present
+- `grep -n '^## ' docs/ITEMS.md` (open item IDs and titles)
+- first 15 lines of `docs/DECISION_LOG.md` if present (next free D number)
+- `head -4 docs/NEXT.md`
 - any `resume-*.md` in the project root written during this session
 
-If the docs changed on disk since earlier in this session (another session closed first), that is expected, not an error. Use this fresh read, keep the other session's changes, and take the next free D and ITEM numbers from it.
+The worker reads the full docs and the project's close rules in RULES.md. If the docs changed on disk since earlier in this session (another session closed first), that is expected, not an error. Take the next free D and ITEM numbers from this fresh read.
 
-## 3. Gather and write the ledger
+## 3. Gather and write the ledger (session)
 
-From the conversation and SESSION_LOG.md, record decisions made, work done, batches handed off, what is still open, and what was discussed but not decided. Record only what happened.
+From the conversation and SESSION_LOG.md, record decisions made, work done, batches handed off, what is still open, and what was discussed but not decided. Record only what happened. The worker sees nothing else, so each line must stand alone: say what changed and why, with the commit, path or batch it rests on.
 
 Write `docs/_archive/<MMDD>/LEDGER.md`, one line per event:
 
@@ -54,17 +59,22 @@ L3 | added | ITEM-095 | docs/ITEMS.md | <what>
 L4 | updated | ITEM-076 | docs/ITEMS.md | <what changed>
 L5 | handed-off | ITEM-087 | docs/ITEMS.md | handoffs/<MMDD>/<HHMM>/tasks/ - run
 L6 | discussed | - | docs/ROADMAP.md | <undecided question>
+L7 | noted | - | - | <fact the resume prompt needs: unpushed commit, undeployed change, item waiting on the user, environment fact>
 ```
 
-Verbs: `decided`, `closed`, `added`, `updated`, `handed-off`, `discussed`, `removed`. The ID is `ITEM-NNN`, `D<n>`, or `-`. The file is where the event lands, relative to the project root. Mark a line you inferred rather than saw with `(inferred)` in the last column. Every item added, updated, handed off or closed gets a line: the validator holds exactly those items to the full shape.
+Verbs: `decided`, `closed`, `added`, `updated`, `handed-off`, `discussed`, `removed`, `noted`. The ID is `ITEM-NNN`, `D<n>`, or `-`. The file is where the event lands, relative to the project root. Mark a line you inferred rather than saw with `(inferred)` in the last column. Every item added, updated, handed off or closed gets a line: the validator holds exactly those items to the full shape.
 
-## 4. Ownership sweep
+Then start the worker (see Who does what). Steps 4 to 9 are the worker's, except where a step says the session acts.
 
-Run when this session added or edited an item, or touched another project. Otherwise skip with a one-line note.
+## 4. Ownership sweep (worker)
+
+First do the full read: print, with separators, `docs/ITEMS.md`, `docs/ROADMAP.md`, `docs/SESSION_LOG.md`, the ledger, `grep -n -i -A 5 'close\|end-session' docs/RULES.md` (project-specific close rules; follow them), and the line count and first 15 lines of `docs/DECISION_LOG.md`.
+
+Run the sweep when this session added or edited an item, or touched another project. Otherwise skip with a one-line note.
 
 Rule: an open item stays in this project's ITEMS.md only if this project must take the next action. For every open item ask: "would another project's own docs already cover this?" If yes, remove it (log a one-time fix as a decision first). If no project covers it, keep it and mark it a bridge item.
 
-Show the user the removed and flagged items, with reasons, before writing. Never drop items silently. Say so if an item has survived this sweep three closes in a row.
+**Hand-back 1.** If the sweep would remove or flag any item, write nothing yet. Return the list with reasons, and say if an item has survived this sweep three closes in a row. The session shows it to the user and sends back the user's answer; continue from it. Never drop items silently. If the sweep changes nothing, continue without stopping.
 
 ## 5. Compose ITEMS.md
 
@@ -134,7 +144,7 @@ Order (archive first, so a failed write loses nothing):
 3. Write ITEMS.md, ROADMAP.md, DECISION_LOG.md, NEXT.md, and GUIDE.md if edited.
 4. Write the resume prompt `<project>/resume-<next session>.md`. If a resume prompt for that session already exists, rewrite it from the final docs instead of adding to it. Shape:
    - first line: `Continue <project> planning from session <N> (<YYYY-MM-DD>). Read <root>/shared/chat-instructions/cowork.md first, then docs/NEXT.md` (with `<root>` written as the absolute path the next session uses) plus any file the first step needs;
-   - `Where things stand:` bullets: unpushed or undeployed commits, batches and their state, items closed in this close and items waiting on the user (by ID), environment facts the next session needs;
+   - `Where things stand:` bullets: unpushed or undeployed commits, batches and their state, items closed in this close and items waiting on the user (by ID), environment facts the next session needs (from the ledger's `noted` lines);
    - `Step 1:` and later steps in NEXT.md order, each naming its item IDs and who acts.
 5. Reset SESSION_LOG.md to its two header lines.
 
@@ -143,9 +153,10 @@ Order (archive first, so a failed write loses nothing):
 Run the checks in this order. Do not rely on your drafts.
 
 1. **Validator.** Run `python3 <skill>/scripts/validate_docs.py <project_root> --resume <project_root>/resume-<next session>.md` (through `wsl` on Windows). It checks the ledger against the docs, the item shape of touched items, closed IDs, NEXT.md format and references, decision numbering, the resume prompt, relative wording, and future-dated (UTC) timestamps. Fix every `ERROR` and rerun until it prints `CLEAN`. After three rounds that still fail, stop and report the remaining errors.
-2. **Cold reader.** Spawn one subagent on Haiku at medium effort. Give it only the paths of the files written in step 8 and the ledger, and none of this conversation. Ask it to list, by file and line: anything a stranger couldn't act on, references with no clear target, a Next action that contradicts the item's own text, missing owners, ledger lines the docs don't reflect, and docs content the ledger doesn't support. Fix what it finds that is real.
-3. **Rerun the validator once** on the fixed files. If it fails, report instead of looping.
+2. **Hand-back 2.** Return to the session: the validator result, the list of files written in step 8, and the ledger path.
+3. **Cold reader (session).** The session spawns one subagent on Haiku at medium effort, with only those file paths and the ledger. Ask it to list, by file and line: anything a stranger couldn't act on, references with no clear target, a Next action that contradicts the item's own text, missing owners, ledger lines the docs don't reflect, and docs content the ledger doesn't support. The session sends its findings to the worker.
+4. **Fix and rerun (worker).** Fix what is real, rerun the validator once, and return: the fixes made, the validator result, and the short report facts for step 10 (items closed, items added, batches recorded, NEXT.md top entry, resume prompt path, unclear items, inferred ledger lines). If the validator fails, report instead of looping.
 
-## 10. Report
+## 10. Report (session)
 
-Send the changed files with the host's file-delivery tool, including the resume prompt. Report in at most seven lines: items closed, items added, batches recorded, NEXT.md top entry, the resume prompt path, any project-doc-audit note, and `Verified: validator CLEAN, cold reader N fixes (<short list>)`. If any items were kept open because their status was unclear, or any ledger lines were marked inferred, list them so the user can confirm.
+From the worker's final return, send the changed files with the host's file-delivery tool, including the resume prompt. Report in at most seven lines: items closed, items added, batches recorded, NEXT.md top entry, the resume prompt path, any project-doc-audit note, and `Verified: validator CLEAN, cold reader N fixes (<short list>)`. If any items were kept open because their status was unclear, or any ledger lines were marked inferred, list them so the user can confirm.

@@ -24,7 +24,7 @@ RELATIVE = re.compile(
     r"earlier today|per above|see above|the fix|that file|right now)\b", re.I)
 STAMP = re.compile(r"\b(?:Update|Updated:?|Closed)\s+(\d{4})\s+(\d{4})\b")
 LEDGER_VERBS = {"decided", "closed", "added", "updated", "handed-off",
-                "discussed", "removed"}
+                "discussed", "removed", "noted"}
 
 errors = []
 
