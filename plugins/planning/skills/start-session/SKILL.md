@@ -21,7 +21,7 @@ Run one command that prints `docs/NEXT.md`, a separator, then `docs/SESSION_LOG.
 Output:
 
 ```text
-PROJECT: <folder name> - session <Session line from NEXT.md> - <Status line from NEXT.md>   (planning plugin 1.6.2)
+PROJECT: <folder name> - session <Session line from NEXT.md> - <Status line from NEXT.md>   (planning plugin 1.6.3)
 
 <NEXT.md entries 1-5, verbatim>
 
