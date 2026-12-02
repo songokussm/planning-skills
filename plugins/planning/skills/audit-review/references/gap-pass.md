@@ -12,4 +12,4 @@ Handles open observation requests and decides whether to write follow-up (Phase 
 
 Continuing a parked phase later: write its handoffs straight from the grouping recorded in results.md, without rereading or re-deduping.
 
-Report: results links, disposition counts, handoff paths with `/audit <model> <path>` lines. Never claim a handoff this run did not write.
+Report: results links, disposition counts, handoff paths with `/audit <pair> <path>` lines. Never claim a handoff this run did not write.

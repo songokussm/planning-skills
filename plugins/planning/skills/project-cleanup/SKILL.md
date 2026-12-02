@@ -11,7 +11,7 @@ One project per run. Move, never delete. The report must be good enough that the
 
 1. **Project:** the one the user names, otherwise the connected folder. If the session is at the workspace root and no project is named, ask for the name. Do not list all projects as a menu. Confirm it with `test -d`.
 2. **Code repo check:** the project's code lives in WSL at `~/code/<project>` (the old `<project>/app/` is archived). Check it exists with `wsl test -d ~/code/<project>` (or `test -d` when already in WSL) only. Never list, read, grep, or move anything in the code repo, including in a first orientation command. Never run a recursive listing of the whole project.
-3. **Clock:** run `date +%m%d/%H%M` once in the user's local time zone and reuse it for every path this run.
+3. **Clock:** read the Pacific clock (`TZ=America/Los_Angeles date +%m%d/%H%M` on Linux or WSL, `powershell -NoProfile -Command "Get-Date -Format 'MMdd/HHmm'"` on Windows; never plain `date`) once and reuse it for every path this run.
 4. **Rules:** read `docs/RULES.md` if present. Its project-specific rules override the defaults below.
 
 ## Tier 1: docs/
@@ -50,7 +50,7 @@ python scripts/cleanup_move.py diff before.json after.json results.json diff_rep
 
 ## Tier 3: the code repo (only if it exists)
 
-Do not touch it. Fill in `references/app_cleanup_handoff_template.md` and save it to `<project>/handoffs/<MMDD>/<HHMM>/tasks/1-app-cleanup.md`. If the app's short name is unclear, ask.
+Do not touch it. Fill in `references/app_cleanup_handoff_template.md` and save it to `<project>/handoffs/<MMDD>/<HHMM>/tasks/1.0-app-cleanup.md`, then append the batch line to `docs/SESSION_LOG.md` as in create-handoffs step 6. If the app's short name is unclear, ask.
 
 ## Report
 

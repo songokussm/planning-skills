@@ -72,7 +72,7 @@ Follow `references/gap-pass.md`.
 Final pass only.
 
 - **results.md:** follow `references/results-template.md`.
-- **Handoffs:** get the timestamp from `date +"%m%d/%H%M"` in the user's local time zone. Read `<root>/shared/code-path/AUDIT_TEMPLATE.md` (follow-up) or `TASK_TEMPLATE.md` (fix), where `<root>` holds the project folders and `shared/`. Save to `<project>/handoffs/<MMDD>/<HHMM>/<code|mcp>/<N>-<name>.md` and confirm the file exists.
+- **Handoffs:** get the timestamp from the Pacific clock (`TZ=America/Los_Angeles date +%m%d/%H%M` on Linux or WSL, `powershell -NoProfile -Command "Get-Date -Format 'MMdd/HHmm'"` on Windows; never plain `date`). Read `<root>/shared/code-path/AUDIT_TEMPLATE.md` (follow-up) or `TASK_TEMPLATE.md` (fix), where `<root>` holds the project folders and `shared/`. Save a follow-up audit to `<project>/handoffs/<MMDD>/<HHMM>/audits/<code|mcp>/<N>-<name>.md` and a fix handoff to `<project>/handoffs/<MMDD>/<HHMM>/tasks/<N>.<M>-<name>.md`, and confirm the file exists.
 - If both apply, write the follow-up audit first, then the fix handoff for findings it does not gate.
 - If this batch follows up an earlier audit, merge that audit's results.md into the fix scope.
 
@@ -82,7 +82,8 @@ Send results.md and each handoff with the host's file-delivery tool. In chat, pr
 
 ```text
 Audit review complete. Building <targeted audit | fix handoff>.<partial or voided report count, if any>
-Run: /audit <model> <path to the handoff folder>
+Run: /audit <pair> <path to the audits folder>   (follow-up)
+Run: /handoffs <pair> <path to the tasks/ folder>   (fix)
 ```
 
-Add one line only if a reviewer-derived finding drives the decision.
+Add one line only if a reviewer-derived finding drives the decision. Leave `<pair>` literal; when the user says to run it, launch and wait as in create-handoffs steps 8-10.
