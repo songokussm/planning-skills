@@ -7,7 +7,7 @@ description: Close a planning session. Records what happened in ITEMS.md, ROADMA
 
 Four jobs: record what this session did, keep the planning docs correct, leave a ranked NEXT.md, and write the prompt the next session starts from. The next start-session reads NEXT.md, and the user pastes the resume prompt.
 
-Records only. It does not audit the doc system (sizes, placement, staleness). If you notice a doc problem, say "worth a project-doc-audit run" in one line and move on.
+Records only. It does not audit the doc system (sizes, placement, staleness). If you notice a doc problem, say "worth a repo-docs run" in one line and move on.
 
 ## Who does what
 
@@ -159,4 +159,4 @@ Run the checks in this order. Do not rely on your drafts.
 
 ## 10. Report (session)
 
-From the worker's final return, send the changed files with the host's file-delivery tool, including the resume prompt. Report in at most seven lines: items closed, items added, batches recorded, NEXT.md top entry, the resume prompt path, any project-doc-audit note, and `Verified: validator CLEAN, cold reader N fixes (<short list>)`. If any items were kept open because their status was unclear, or any ledger lines were marked inferred, list them so the user can confirm.
+From the worker's final return, send the changed files with the host's file-delivery tool, including the resume prompt. Report in at most seven lines: items closed, items added, batches recorded, NEXT.md top entry, the resume prompt path, any repo-docs note, and `Verified: validator CLEAN, cold reader N fixes (<short list>)`. If any items were kept open because their status was unclear, or any ledger lines were marked inferred, list them so the user can confirm.
