@@ -48,7 +48,7 @@ Approval is separate: the user or an independent verifier sets `approved: true`.
 5. Build and verify the baseline as above.
 6. Write the adapter and inventory with stable case IDs, then a runner-ready manifest and packets.
 
-**Review, resume, or synthesize**
+**Resume or synthesize** (judging a finished run's evidence is ux-test-review's job)
 
 1. Load manifest, state, checkpoints, heartbeats, events, evidence, and findings before claiming anything.
 2. Resume only unfinished or invalidated cases. A full-suite rerun defaults to failed, visual, and changed-expectation cases unless the user asks for a full run. Requeue a `running` packet with no current heartbeat per the protocol.
@@ -60,7 +60,7 @@ Approval is separate: the user or an independent verifier sets `approved: true`.
 
 Record `execution_method` on every case and packet. Only two methods are allowed:
 
-1. **Deterministic test** (the adapter's test command, driving the shared Playwright service per cowork.md; never a local Playwright launch): any case an existing automated test proves.
+1. **Deterministic test** (`playwright_pytest` or the app's declared test command; it exits when done, per PROTOCOL.md): any case an existing automated test proves.
 2. **`playwright`, the shared Playwright service** (`playwright_shared`, or the `playwright_a`/`_b`/`_c` lanes for parallel packets, at `http://127.0.0.1:8931/mcp`): everything else, including journeys, screenshots, console, network, storage, accessibility tree, computed styles and layout.
 
 Never assign `playwright_cli`, `built_in_browser` or `chrome_devtools`. Each starts its own Chromium, and the coding VM runs out of memory.

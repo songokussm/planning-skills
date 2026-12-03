@@ -15,7 +15,7 @@ Under each run parent, check `<run>/RUN.json` and `<run>/<app_slug>/<run>/RUN.js
 
 ## Check the evidence first
 
-Run `python -B <project>/ux-testing/scripts/validate_run_evidence.py validate --run-root <run> --catalog <coverage catalog>`, adding `--expected-model` with the model from the user's original request or saved run prompt. Do not copy `RUN.json`'s `requested_model`, because the validator checks it. If the original model is unknown, omit the flag and say model consistency is unchecked.
+Run on cvm01 `ssh cvm01 python3 -B ~/code/shared/coding/ux-testing/scripts/validate_run_evidence.py validate --run-root <run> --catalog <coverage catalog>`, adding `--expected-model` with the model from the user's original request or saved run prompt. Do not copy `RUN.json`'s `requested_model`, because the validator checks it. If the original model is unknown, omit the flag and say model consistency is unchecked.
 
 | Exit | Meaning |
 |---|---|
