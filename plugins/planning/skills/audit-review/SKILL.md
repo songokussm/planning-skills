@@ -5,7 +5,7 @@ description: Rank and merge multi-model audit reports already saved in a project
 
 # Audit Review
 
-Run without asking for clarification. Access the project's code repo (see cowork.md, Application code) only as the project instructions allow.
+Run without asking for clarification.
 
 ## 0. Confirm these are audit reports
 
@@ -72,7 +72,7 @@ Follow `references/gap-pass.md`.
 Final pass only.
 
 - **results.md:** follow `references/results-template.md`.
-- **Handoffs:** get the timestamp from the Pacific clock (`TZ=America/Los_Angeles date +%m%d/%H%M` on Linux, `powershell -NoProfile -Command "Get-Date -Format 'MMdd/HHmm'"` on Windows; never plain `date`). Read `<root>/shared/code-path/AUDIT_TEMPLATE.md` (follow-up) or `TASK_TEMPLATE.md` (fix), where `<root>` holds the project folders and `shared/`. Save a follow-up audit to `<project>/handoffs/<MMDD>/<HHMM>/audits/<code|mcp>/<N>-<name>.md` and a fix handoff to `<project>/handoffs/<MMDD>/<HHMM>/tasks/<N>.<M>-<name>.md`, and confirm the file exists.
+- **Handoffs:** write each follow-up or fix handoff through create-handoffs (it runs the path check, stage plan and SESSION_LOG line), giving it the AUDIT_TEMPLATE.md (follow-up) or TASK_TEMPLATE.md (fix) shape, and confirm each file exists.
 - If both apply, write the follow-up audit first, then the fix handoff for findings it does not gate.
 - If this batch follows up an earlier audit, merge that audit's results.md into the fix scope.
 

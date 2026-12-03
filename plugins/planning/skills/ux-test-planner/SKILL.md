@@ -1,6 +1,6 @@
 ---
 name: ux-test-planner
-description: Design, prepare, resume, or review a repeatable browser-based UX test system for an app - coverage inventory, synthetic fixtures and baseline, run manifest and packets - without changing application source.
+description: Design, prepare, or resume a repeatable browser-based UX test system for an app - coverage inventory, synthetic fixtures and baseline, run manifest and packets - without changing application source. For reviewing a finished run, use ux-test-review.
 ---
 
 # UX Test Planner

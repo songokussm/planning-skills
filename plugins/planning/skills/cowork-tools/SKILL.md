@@ -11,11 +11,11 @@ Actions: `backup <path>`, `compare <path>`, `restore <path>`. If `path` is missi
 
 The synced skills cache (`$HOME/.claude/skills/synced/<account-id>/`) holds custom and built-in skills. Its `manifest.json` decides: entries with `source: "plugin"` are custom. Everything else is skipped, and an unknown source is listed in the report. If manifest.json is missing or unreadable, stop. Search only inside `$HOME/.claude`; never run `find` from `/` or across a mounted drive.
 
-Skills installed from a plugin marketplace are restored by reinstalling the plugin, not from this backup.
+Skills installed from a plugin marketplace are backed up here too; when their plugin is still installed, restore them by reinstalling the plugin instead of from this backup.
 
 ## Backup file set
 
-Write into `<path>/<YYYYMMDD>/` (today, local time), and nothing else:
+Write into `<path>/<YYYYMMDD>/` (today's date, Pacific time from the clock command in cowork.md), and nothing else:
 
 | File | Content |
 |---|---|

@@ -3,7 +3,7 @@
 Fill the placeholders and change nothing else. The block follows `shared/code-path/TASK_TEMPLATE.md`.
 
 - `<APP>`: the project's short name (the T3 project name). Ask if unclear.
-- `<app-path>`: `~/code/<project>/` (the code repo on cvm01; the old `<project>/app` folders are archived).
+- `<app-path>`: `/home/tteal/code/<project>/` (the code repo on cvm01; the old `<project>/app` folders are archived).
 - `<rules-path>`: absolute path to `shared/CODING_RULES.md` as the coding agent sees it.
 
 ```
@@ -13,7 +13,7 @@ CODING_RULES: <rules-path>
 
 Working path: <app-path>
 
-WRITES: archive/, logs/, the deploy config, AGENTS.md
+WRITES: archive/, logs/, deploy.conf, AGENTS.md
 
 EFFORT: medium
 
@@ -31,7 +31,7 @@ STEPS:
    - Verify: one sorted list whose count reconciles with later steps.
    - Fallback: unclear items are UNRESOLVED and stay.
 3. Save the inventory
-   - Do: Write it to <working-path>/logs/<MMDD>/<HHMM>/app-cleanup-inventory.md using the machine clock.
+   - Do: Write it to <working-path>/logs/<MMDD>/<HHMM>/app-cleanup-inventory.md using TZ=America/Los_Angeles date +%m%d/%H%M.
    - Verify: the file exists.
    - Fallback: create logs/ if missing.
 4. Move candidates
@@ -69,7 +69,7 @@ RISKS:
 NOTES:
 - Read the CODING_RULES file first.
 - Work only inside the working path.
-- Use the machine clock for MMDD/HHMM; do not reuse an earlier value.
+- Use `TZ=America/Los_Angeles date +%m%d/%H%M` for MMDD/HHMM; do not reuse an earlier value.
 - When in doubt, leave the item and mark it UNRESOLVED.
 ```
 

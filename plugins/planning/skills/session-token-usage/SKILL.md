@@ -15,10 +15,9 @@ python3 <this skill folder>/scripts/usage_report.py
 
 Options:
 - `--session <id or path>`: pick a session other than the newest transcript.
-- `--out <path>`: HTML path. Default `/mnt/user-data/outputs/session-token-usage.html`; falls back to the working directory if that folder can't be created.
+- `--out <path>`: HTML path (default set by the script).
 - `--no-history`: skip the history file.
 - `--full-args`: show full Bash commands and file paths. Off by default for privacy.
-- `--json <path>`: also write the summary record (used for fixture tests).
 
 The script prints the HTML path. Deliver it with `SendUserFile` (display `render`). Print nothing else to the user from the script.
 

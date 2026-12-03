@@ -2,7 +2,7 @@
 
 Handles open observation requests and decides whether to write follow-up (Phase 2 or 3) audit handoffs.
 
-1. **Read** every Phase 1 `OBSERVATION_REQUESTS.md` in full. Over about 15 files, delegate with the extraction access block and return each request's table verbatim with slice and model.
+1. **Read** every Phase 1 `OBSERVATION_REQUESTS.md` in full. Over about 15 files, delegate with the access block in references/extraction.md and return each request's table verbatim with slice and model.
 2. **Dedupe by content.** Requests naming the same element or route with the same question merge into one, listing every run that raised it. Drop a request that any Phase 1 report already answers with source evidence, and name that report.
 3. **Drop unreachable requests.** The coding agent can only read the repo and observe the app's local or dev instance. Drop anything needing a named remote host, SSH, production, long-running production behavior, or credentials not in the working tree. Log each drop (question, source report, reason) in results.md. Handoffs never mention why.
 4. **Group by phase:** Phase 2 for functional or live checks (data, API, deploy, tests), Phase 3 for visual checks (layout, contrast). Group further by what needs observing.

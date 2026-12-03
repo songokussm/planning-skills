@@ -143,7 +143,7 @@ Order (archive first, so a failed write loses nothing):
 2. Append closed items to `ITEMS_CLOSED.md`, replaced item text to `ITEMS_HISTORY.md`, pruned ROADMAP rows to `ROADMAP_CLOSED.md`, pruned decisions to `backups/DECISION_LOG_ARCHIVE.md`.
 3. Write ITEMS.md, ROADMAP.md, DECISION_LOG.md, NEXT.md, and GUIDE.md if edited.
 4. Write the resume prompt `<project>/resume-<next session>.md`. If a resume prompt for that session already exists, rewrite it from the final docs instead of adding to it. Shape:
-   - first line: `Continue <project> planning from session <N> (<YYYY-MM-DD>). Read <root>/shared/chat-instructions/cowork.md first, then docs/NEXT.md` (with `<root>` written as the absolute path the next session uses) plus any file the first step needs;
+   - first line: `Continue <project> planning from session <N> (<YYYY-MM-DD>). Read <root>/shared/chat-instructions/cowork.md first, then docs/NEXT.md, where <root> is the folder that holds the project folders and shared/ (D:\github for planning)` plus any file the first step needs;
    - `Where things stand:` bullets: unpushed or undeployed commits, batches and their state, items closed in this close and items waiting on the user (by ID), environment facts the next session needs (from the ledger's `noted` lines);
    - `Step 1:` and later steps in NEXT.md order, each naming its item IDs and who acts.
 5. Reset SESSION_LOG.md to its two header lines.

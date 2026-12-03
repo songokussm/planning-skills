@@ -1,6 +1,6 @@
 ---
 name: create-handoffs
-description: Write the task or audit handoff files for a planned batch of code-repo changes, in the shape of shared/code-path/TASK_TEMPLATE.md or AUDIT_TEMPLATE.md, and log the batch. Use when planning is done and the user asks for the handoffs.
+description: Write the task or audit handoff files for a planned batch of code-repo changes, in the shape of shared/code-path/TASK_TEMPLATE.md or AUDIT_TEMPLATE.md, and log the batch. Use when planning is done and the user asks for the handoffs. audit-review and project-cleanup pass their handoffs to this skill.
 ---
 
 # Create Handoffs
@@ -43,7 +43,7 @@ The template is the only source for handoff shape, WRITES, lane, and dependency 
    /handoffs <pair> <absolute path to handoffs/<MMDD>/<HHMM>/tasks/ as the coding agent sees it>
    ```
 
-   The handoff path is the `/mnt/d/github/<project>/handoffs/...` form (coding agents run on cvm01, which mounts D: at `/mnt/d`).
+   The handoff path is the `/mnt/d/github/<project>/handoffs/...` form.
 
 8. **Launch.** Only when the user says to run the batch: use the session pair. Pair choice: the user names a session pair once (ask with the host's question tool the first time a session launches T3 work); every later launch in that session uses it without asking. If the start check shows a usage-limit error, relaunch on the next pair in the fallback order in `shared/code-path/model-pairs/README.md` and tell the user in one line; ask only when every pair in the order is out. `default` means no pair: T3's own default model. Read `shared/code-path/model-pairs/<pair>.json`, fill `<pair>` in the run line, pick the shape (below), then start one T3 thread in the target project (`~/code/<project>`) through the `t3` MCP, with the profile's `parent.modelSelection` exactly as written and the run command as its first message. If the profile is missing, stop and say so. Report the thread ID and model. If the `t3` MCP is not connected, give the user the run line to paste into a new T3 thread instead.
 
@@ -58,12 +58,12 @@ The template is the only source for handoff shape, WRITES, lane, and dependency 
 
    Then start a background shell command (Bash with `run_in_background`) that loops every 5 seconds until that result file exists and prints its first line, or prints `STARTCHECK` after 90 seconds. On `STARTCHECK`, read the thread once with `t3_thread_read`: if the run failed before starting (a provider or usage-limit error writes no result file), treat it as `USAGE_LIMIT` below; if it is running, start the same loop again with a 12-hour cap and end the turn. Waiting this way costs no tokens; the session wakes only when the loop exits.
 
-   **This session never calls `t3_thread_wait`.** Each call re-sends the whole conversation (measured 1202: about 305k tokens per call; 2,034 calls in four days were 36% of all Claude usage). If the user asks "is it done?", check whether the result file exists; never wait on the thread. A background loop dies if the app restarts or the conversation is rewound: on resume, look for launched threads with no result file, read each once, and restart its loop if it is still running. Any driver or start file for a long run (overnight, full test run) uses this same pattern and must never tell a session to call `t3_thread_wait`.
+   **This session never calls `t3_thread_wait`.** Each call re-sends the whole conversation. If the user asks "is it done?", check whether the result file exists; never wait on the thread. A background loop dies if the app restarts or the conversation is rewound: on resume, look for launched threads with no result file, read each once, and restart its loop if it is still running. Any driver or start file for a long run (overnight, full test run) uses this same pattern and must never tell a session to call `t3_thread_wait`.
 
 10. **Resolve without the user.** When the loop returns:
     - `DONE`: report the result file to the user. Recommend `/verify-ui` if the batch changed UI.
     - `FAILED` or `QUESTION` inside the batch's planned scope (a failing test, a path that moved, a question the handoffs or DECISIONS.md already answer): read the thread once, delete the result file, send the fix or answer with `t3_thread_send` to the same thread, restart the loop, and end the turn. At most two such rounds per batch. Log each as a SESSION_LOG line.
-    - Anything that changes scope or needs a decision, a third failure, or `USAGE_LIMIT`: stop and ask the user. For a usage limit, ask which pair to use next.
+    - Anything that changes scope or needs a decision, or a third failure: stop and ask the user. For `USAGE_LIMIT`, follow step 8's pair fallback and ask only when every pair is out.
 
     The user should never have to check T3 themselves.
 

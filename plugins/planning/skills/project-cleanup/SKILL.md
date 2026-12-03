@@ -50,7 +50,7 @@ python scripts/cleanup_move.py diff before.json after.json results.json diff_rep
 
 ## Tier 3: the code repo (only if it exists)
 
-Do not touch it. Fill in `references/app_cleanup_handoff_template.md` and save it to `<project>/handoffs/<MMDD>/<HHMM>/tasks/1.0-app-cleanup.md`, then append the batch line to `docs/SESSION_LOG.md` as in create-handoffs step 6. If the app's short name is unclear, ask.
+Do not touch it. Fill in `references/app_cleanup_handoff_template.md` and pass it to create-handoffs as a one-task batch (stage 1.0). create-handoffs writes the file, runs the path check, appends the SESSION_LOG line and delivers the run command. If the app's short name is unclear, ask.
 
 ## Report
 
