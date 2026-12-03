@@ -9,7 +9,7 @@ Writes handoff files and one SESSION_LOG line. Does not read project source or f
 
 ## When
 
-Once per planning session, after planning ends, covering every planned code-repo change. A project's code repo is in WSL at `~/code/<project>`; the old `<project>/app/` folders are archived and must never appear in a handoff. Not for one or two small doc or config edits (apply those directly when asked). Not while blocking questions remain. Exception: an urgent bug is handed off as soon as the user confirms the fix.
+Once per planning session, after planning ends, covering every planned code-repo change. A project's code repo is on cvm01 at `~/code/<project>` (see cowork.md, Application code); the old `<project>/app/` folders are archived and must never appear in a handoff. Not for one or two small doc or config edits (apply those directly when asked). Not while blocking questions remain. Exception: an urgent bug is handed off as soon as the user confirms the fix.
 
 ## References
 
@@ -22,11 +22,11 @@ The template is the only source for handoff shape, WRITES, lane, and dependency 
 
 ## Steps
 
-1. **Timestamp.** Get the Pacific time: on Windows `powershell -NoProfile -Command "Get-Date -Format 'MMdd/HHmm'"`, on Linux or WSL `TZ=America/Los_Angeles date +%m%d/%H%M`. Never Git Bash `date`: it ignores `TZ` and returns UTC (batch `mr/handoffs/1128/2314` was misnamed this way; it was written at 15:14 Pacific). Use the output exactly.
+1. **Timestamp.** Get the Pacific time: on Windows `powershell -NoProfile -Command "Get-Date -Format 'MMdd/HHmm'"`, on Linux `TZ=America/Los_Angeles date +%m%d/%H%M`. Never Git Bash `date`: it ignores `TZ` and returns UTC (batch `mr/handoffs/1128/2314` was misnamed this way; it was written at 15:14 Pacific). Use the output exactly.
 2. **Find write paths.** For task handoffs, call Codebase Memory `index_status` for the app's project (`<project>-app`, root `~/code/<project>`). If the index is older than the last batch, run `index_repository` and wait until it is ready. For each task, use `search_graph` (and `trace_path` or `get_architecture` when needed) to list the files the task is expected to edit. Codebase Memory does not index files without functions, such as stylesheets, templates, and static assets. For a UI task, also run a file-name search (for example `find` on `*.css`, `*.html`, and template folders) for the stylesheet and template files behind the target screen, and add them to WRITES. Never read file contents or code snippets. If Codebase Memory is unavailable, say so and ask the user whether to write the batch without lanes (every task in its own stage).
 3. **Assign stages and lanes.** Follow the template rules. Tasks in one stage have disjoint WRITES, at most three lanes per stage. A task that builds on another's result, or shares a write path, goes in a later stage. A dependency-changing task gets its own early stage. A task that needs a live stack mid-batch runs alone in its stage. Name files `<N>.<M>-<name>.md` (single-task stage: `<N>.0`). Refer to other tasks by name, never by number.
 4. **Write** each handoff at the CODE_PATH.md save path, in template shape, with its WRITES line and an `EFFORT:` line: `medium` by default, `high` only for important tasks such as complex logic, never `low`. Size each task to finish in under 30 minutes (never over 60); split a larger task into separate handoffs. For audit handoffs, tag every investigation step `Evidence: code` or `Evidence: ui`, split any step that needs both, and add `App URL:` when any step is `ui`. No build, rebuild, restart, or commit steps.
-5. **Check paths.** Collect every path in WRITES, CONTEXT, and STEPS (starts with `docs/` or `shared/`, sits in the code repo, or has a file extension; WRITES paths are relative to Working path, which is `~/code/<project>/` in WSL). Run one existence check over all of them. Code-repo paths live in WSL: from a Windows or Cowork device shell, check them with `wsl test -e ~/code/<project>/<path>`; a plain `test -e` on D: will wrongly report them missing. Replace a missing path with a behavior description, or ask the user. A missing path fails the run.
+5. **Check paths.** Collect every path in WRITES, CONTEXT, and STEPS (starts with `docs/` or `shared/`, sits in the code repo, or has a file extension; WRITES paths are relative to Working path, which is `~/code/<project>/` on cvm01). Run one existence check over all of them. Code-repo paths live on cvm01: from a Windows or Cowork device shell, check them with `ssh cvm01 test -e ~/code/<project>/<path>`; a plain `test -e` on D: will wrongly report them missing. Replace a missing path with a behavior description, or ask the user. A missing path fails the run.
 6. **Log.** Append one line to `<project>/docs/SESSION_LOG.md`, creating the file with this header if needed:
 
    ```text
@@ -43,7 +43,7 @@ The template is the only source for handoff shape, WRITES, lane, and dependency 
    /handoffs <pair> <absolute path to handoffs/<MMDD>/<HHMM>/tasks/ as the coding agent sees it>
    ```
 
-   The handoff path is the `/mnt/d/github/<project>/handoffs/...` form (coding agents run in WSL).
+   The handoff path is the `/mnt/d/github/<project>/handoffs/...` form (coding agents run on cvm01, which mounts D: at `/mnt/d`).
 
 8. **Launch.** Only when the user says to run the batch: use the session pair. Pair choice: the user names a session pair once (ask with the host's question tool the first time a session launches T3 work); every later launch in that session uses it without asking. If the start check shows a usage-limit error, relaunch on the next pair in the fallback order in `shared/code-path/model-pairs/README.md` and tell the user in one line; ask only when every pair in the order is out. `default` means no pair: T3's own default model. Read `shared/code-path/model-pairs/<pair>.json`, fill `<pair>` in the run line, pick the shape (below), then start one T3 thread in the target project (`~/code/<project>`) through the `t3` MCP, with the profile's `parent.modelSelection` exactly as written and the run command as its first message. If the profile is missing, stop and say so. Report the thread ID and model. If the `t3` MCP is not connected, give the user the run line to paste into a new T3 thread instead.
 

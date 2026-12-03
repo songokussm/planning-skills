@@ -38,7 +38,7 @@ def now_pacific():
         from zoneinfo import ZoneInfo
         return dt.datetime.now(ZoneInfo(TZ_NAME))
     except Exception as e:  # tzdata missing
-        sys.exit(f"cannot read {TZ_NAME} time zone ({e}); run under WSL python3")
+        sys.exit(f"cannot read {TZ_NAME} time zone ({e}); install tzdata: py -m pip install tzdata")
 
 
 def read(p):

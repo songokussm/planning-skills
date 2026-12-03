@@ -5,13 +5,13 @@ description: Design, prepare, resume, or review a repeatable browser-based UX te
 
 # UX Test Planner
 
-Owns the plan and the project-level test artifacts (adapter, inventory, fixtures, baseline builder, registry, manifest, packets). A separate runner executes them. Access the project's code repo (`~/code/<project>` in WSL) only as the project instructions allow.
+Owns the plan and the project-level test artifacts (adapter, inventory, fixtures, baseline builder, registry, manifest, packets). A separate runner executes them. Access the project's code repo (see cowork.md, Application code) only as the project instructions allow.
 
 ## Read first
 
 The shared protocol defines run states, packets, heartbeats, evidence, findings, statuses, and report formats. Read it before writing any run artifact:
 
-- `~/code/shared/coding/ux-testing/PROTOCOL.md` (WSL home), plus the matching files in `schemas/` and `templates/` beside it. This WSL folder is the only copy; the coding layer runs its scripts.
+- `~/code/shared/coding/ux-testing/PROTOCOL.md` (on cvm01), plus the matching files in `schemas/` and `templates/` beside it. This cvm01 folder is the only copy; the coding layer runs its scripts.
 
 Do not edit or duplicate it. If a referenced file is missing, record the gap and mark output provisional.
 
@@ -63,7 +63,7 @@ Record `execution_method` on every case and packet. Only two methods are allowed
 1. **Deterministic test** (`playwright_pytest` or the adapter's test command): any case an existing automated test proves.
 2. **`playwright`, the shared Playwright service** (`playwright_shared`, or the `playwright_a`/`_b`/`_c` lanes for parallel packets, at `http://127.0.0.1:8931/mcp`): everything else, including journeys, screenshots, console, network, storage, accessibility tree, computed styles and layout.
 
-Never assign `playwright_cli`, `built_in_browser` or `chrome_devtools`. Each starts its own Chromium, and WSL runs out of memory.
+Never assign `playwright_cli`, `built_in_browser` or `chrome_devtools`. Each starts its own Chromium, and the coding VM runs out of memory.
 
 Evidence: a saved PNG only when `visual_check` is true; otherwise a test or assertion log path. Screenshot reuse is allowed within one packet with a recorded reason. DOM assertions alone never prove visual correctness.
 

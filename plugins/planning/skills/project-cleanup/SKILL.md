@@ -10,8 +10,8 @@ One project per run. Move, never delete. The report must be good enough that the
 ## Setup
 
 1. **Project:** the one the user names, otherwise the connected folder. If the session is at the workspace root and no project is named, ask for the name. Do not list all projects as a menu. Confirm it with `test -d`.
-2. **Code repo check:** the project's code lives in WSL at `~/code/<project>` (the old `<project>/app/` is archived). Check it exists with `wsl test -d ~/code/<project>` (or `test -d` when already in WSL) only. Never list, read, grep, or move anything in the code repo, including in a first orientation command. Never run a recursive listing of the whole project.
-3. **Clock:** read the Pacific clock (`TZ=America/Los_Angeles date +%m%d/%H%M` on Linux or WSL, `powershell -NoProfile -Command "Get-Date -Format 'MMdd/HHmm'"` on Windows; never plain `date`) once and reuse it for every path this run.
+2. **Code repo check:** the project's code repo is on cvm01 (see cowork.md, Application code; the old `<project>/app/` is archived). Check it exists with `ssh cvm01 test -d ~/code/<project>` only. Never list, read, grep, or move anything in the code repo, including in a first orientation command. Never run a recursive listing of the whole project.
+3. **Clock:** read the Pacific clock (`TZ=America/Los_Angeles date +%m%d/%H%M` on Linux, `powershell -NoProfile -Command "Get-Date -Format 'MMdd/HHmm'"` on Windows; never plain `date`) once and reuse it for every path this run.
 4. **Rules:** read `docs/RULES.md` if present. Its project-specific rules override the defaults below.
 
 ## Tier 1: docs/

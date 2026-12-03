@@ -19,7 +19,7 @@ Batch reads into one command.
 
 ## Rules that apply throughout
 
-- **Clock.** Get every timestamp from `python3 <skill>/scripts/validate_docs.py --clock` (prints Pacific `MMDD HHMM`). On a Windows host run it as `wsl python3 /mnt/<drive>/.../validate_docs.py --clock`. Never use Git Bash `date`: it ignores `TZ` and returns UTC.
+- **Clock.** Get every timestamp from `python3 <skill>/scripts/validate_docs.py --clock` (prints Pacific `MMDD HHMM`). On Windows run it as `py <skill>/scripts/validate_docs.py --clock`. Never use Git Bash `date`: it ignores `TZ` and returns UTC.
 - **Dates on labels.** A session number always carries its date: "session 1129 (2026-11-28)". Never write "today", "this session", "earlier", "the fix" or "that file" in a doc.
 - **Item shape.** Every item this close touches ends in the DOC_RULES shape: `**What it is:**`, `**Plan:**`, `**Next action:**` (one line, ends with `Owner: <who>`), optional fields from DOC_RULES, then `**Survived:** N closes` as the last line. Every line starts with a label. One Next action only: a change of plan replaces it.
 
@@ -152,7 +152,7 @@ Order (archive first, so a failed write loses nothing):
 
 Run the checks in this order. Do not rely on your drafts.
 
-1. **Validator.** Run `python3 <skill>/scripts/validate_docs.py <project_root> --resume <project_root>/resume-<next session>.md` (through `wsl` on Windows). It checks the ledger against the docs, the item shape of touched items, closed IDs, NEXT.md format and references, decision numbering, the resume prompt, relative wording, and future-dated (UTC) timestamps. Fix every `ERROR` and rerun until it prints `CLEAN`. After three rounds that still fail, stop and report the remaining errors.
+1. **Validator.** Run `python3 <skill>/scripts/validate_docs.py <project_root> --resume <project_root>/resume-<next session>.md` (`py` instead of `python3` on Windows). It checks the ledger against the docs, the item shape of touched items, closed IDs, NEXT.md format and references, decision numbering, the resume prompt, relative wording, and future-dated (UTC) timestamps. Fix every `ERROR` and rerun until it prints `CLEAN`. After three rounds that still fail, stop and report the remaining errors.
 2. **Hand-back 2.** Return to the session: the validator result, the list of files written in step 8, and the ledger path.
 3. **Cold reader (session).** The session spawns one subagent on Haiku at medium effort, with only those file paths and the ledger. Ask it to list, by file and line: anything a stranger couldn't act on, references with no clear target, a Next action that contradicts the item's own text, missing owners, ledger lines the docs don't reflect, and docs content the ledger doesn't support. The session sends its findings to the worker.
 4. **Fix and rerun (worker).** Fix what is real, rerun the validator once, and return: the fixes made, the validator result, and the short report facts for step 10 (items closed, items added, batches recorded, NEXT.md top entry, resume prompt path, unclear items, inferred ledger lines). If the validator fails, report instead of looping.
