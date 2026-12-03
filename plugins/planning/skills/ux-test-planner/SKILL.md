@@ -11,7 +11,7 @@ Owns the plan and the project-level test artifacts (adapter, inventory, fixtures
 
 The shared protocol defines run states, packets, heartbeats, evidence, findings, statuses, and report formats. Read it before writing any run artifact:
 
-- `~/code/shared/coding/ux-testing/PROTOCOL.md` (on cvm01), plus the matching files in `schemas/` and `templates/` beside it. This cvm01 folder is the only copy; the coding layer runs its scripts.
+- `~/code/shared/coding/ux-testing/PROTOCOL.md` on cvm01 (from Windows read it at `V:home	tealdeshareddingX-testingPROTOCOL.md`), plus the matching files in `schemas/` and `templates/` beside it. This cvm01 folder is the only copy; the coding layer runs its scripts.
 
 Do not edit or duplicate it. If a referenced file is missing, record the gap and mark output provisional.
 
@@ -27,7 +27,7 @@ Do not edit or duplicate it. If a referenced file is missing, record the gap and
 
 ## Model and effort
 
-Every executable run spec needs a `requested_model`. If none is given, ask before writing one; inventory work may continue marked provisional. Resolve the executor in order: exact model, nearest same-family model, cheapest browser-capable model. With no browser-capable model, run non-browser packets and mark browser packets with the protocol's tool-unavailable status. Executors use low effort. Record `requested_model`, `resolved_model`, `resolution_reason`, and `effort` on every attempt.
+Every executable run spec needs a `requested_model`. If none is given, use the session pair profile's worker model, as PROTOCOL.md does; inventory work may continue marked provisional. Resolve the executor in order: exact model, nearest same-family model, cheapest browser-capable model. With no browser-capable model, run non-browser packets and mark browser packets with the protocol's tool-unavailable status. Executors use low effort. Record `requested_model`, `resolved_model`, `resolution_reason`, and `effort` on every attempt.
 
 ## Synthetic baseline
 
@@ -60,7 +60,7 @@ Approval is separate: the user or an independent verifier sets `approved: true`.
 
 Record `execution_method` on every case and packet. Only two methods are allowed:
 
-1. **Deterministic test** (`playwright_pytest` or the adapter's test command): any case an existing automated test proves.
+1. **Deterministic test** (the adapter's test command, driving the shared Playwright service per cowork.md; never a local Playwright launch): any case an existing automated test proves.
 2. **`playwright`, the shared Playwright service** (`playwright_shared`, or the `playwright_a`/`_b`/`_c` lanes for parallel packets, at `http://127.0.0.1:8931/mcp`): everything else, including journeys, screenshots, console, network, storage, accessibility tree, computed styles and layout.
 
 Never assign `playwright_cli`, `built_in_browser` or `chrome_devtools`. Each starts its own Chromium, and the coding VM runs out of memory.
