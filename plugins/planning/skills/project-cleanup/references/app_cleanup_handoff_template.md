@@ -3,7 +3,7 @@
 Fill the placeholders and change nothing else. The block follows `shared/code-path/TASK_TEMPLATE.md`.
 
 - `<APP>`: the project's short name (the T3 project name). Ask if unclear.
-- `<app-path>`: `/home/tteal/code/<project>/` (the code repo on cvm01; the old `<project>/app` folders are archived).
+- `<app-path>`: `/home/<user>/code/<project>/` (the code repo on cvm01; the old `<project>/app` folders are archived).
 - `<rules-path>`: absolute path to `shared/CODING_RULES.md` as the coding agent sees it.
 
 ```
